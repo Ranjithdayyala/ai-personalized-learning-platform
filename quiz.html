@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Knowledge Quiz - {{ topic }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .quiz-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    .quiz-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    .quiz-header h1 {
+        background: linear-gradient(135deg, var(--primary-color), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+    }
+    .question-card {
+        margin-bottom: 2rem;
+        padding: 2rem;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid var(--border);
+    }
+    .question-title {
+        font-size: 1.25rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-main);
+    }
+    .options-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .option-label {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .option-label:hover {
+        background: rgba(59, 130, 246, 0.1);
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+    .option-label input[type="radio"] {
+        margin-right: 1rem;
+        transform: scale(1.2);
+        accent-color: var(--primary-color);
+    }
+    .submit-container {
+        text-align: right;
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h1>{{ topic }} Analysis Quiz</h1>
+        <p style="color: var(--text-muted);">Answer the following structured questions to evaluate your proficiency. We will analyze your weaknesses afterward.</p>
+    </div>
+
+    <form action="/submit_quiz" method="POST">
+        <input type="hidden" name="topic" value="{{ topic }}">
+        
+        {% for q in quiz_data %}
+        <div class="question-card">
+            <h3 class="question-title">{{ loop.index }}. {{ q.question }}</h3>
+            <div class="options-grid">
+                {% for opt in q.options %}
+                <label class="option-label">
+                    <input type="radio" name="q_{{ q.id }}" value="{{ opt }}" required>
+                    <span>{{ opt }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="submit-container">
+            <button type="submit" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.8rem 2.5rem;">Submit for AI Analysis</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

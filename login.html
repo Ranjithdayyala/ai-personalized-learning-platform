@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Login - AI EdTech Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex: 1;
+        width: 100%;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 400px;
+        padding: 2.5rem;
+        text-align: center;
+    }
+
+    .auth-header {
+        margin-bottom: 2rem;
+    }
+
+    .auth-header h1 {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-header p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    .auth-footer {
+        margin-top: 1.5rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .auth-footer a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s;
+    }
+
+    .auth-footer a:hover {
+        color: var(--primary-hover);
+    }
+
+    .password-group {
+        position: relative;
+    }
+
+    .eye-icon {
+        position: absolute;
+        right: 12px;
+        top: 38px;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+    .eye-icon:hover {
+        color: var(--text-main);
+    }
+    
+    .forgot-link {
+        display: block;
+        text-align: left;
+        margin-top: -0.5rem;
+        margin-bottom: 1rem;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-container auth-card">
+        <div class="auth-header">
+            <h1>Welcome Back</h1>
+            <p>Login to continue your learning journey.</p>
+        </div>
+
+        <form action="/login" method="POST">
+            <div class="form-group" style="text-align: left;">
+                <label for="identifier" class="form-label">Email or Mobile Number</label>
+                <input type="text" id="identifier" name="identifier" class="form-input" required>
+            </div>
+
+            <div class="form-group password-group" style="text-align: left;">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-input" required autocomplete="off">
+                <svg class="eye-icon" onclick="togglePassword('password', this)" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+            </div>
+            
+            <a href="/forgot_password" class="forgot-link" style="color: var(--primary-color); text-decoration: none;">Forgot Password?</a>
+
+            <button type="submit" class="btn" style="width: 100%; background: linear-gradient(135deg, #059669, #047857); color: white; border: none; padding: 0.7rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);" onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 6px 15px rgba(5, 150, 105, 0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(5, 150, 105, 0.2)'">Login</button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a href="/register">Register Here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePassword(inputId, icon) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>';
+        } else {
+            input.type = "password";
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>';
+        }
+    }
+</script>
+{% endblock %}

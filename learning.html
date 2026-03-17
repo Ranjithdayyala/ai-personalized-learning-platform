@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}My Learning Roadmap - AI EdTech Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+        font-size: 2.2rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--accent));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .page-header p {
+        color: var(--text-muted);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .course-card {
+        padding: 2.5rem;
+        margin-bottom: 3rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .course-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 1.5rem;
+    }
+
+    .course-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--primary-color);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    /* Timeline Styling */
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-bottom: 2.5rem;
+    }
+
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+
+    .timeline-number {
+        position: absolute;
+        left: -2.6rem;
+        top: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        background: var(--primary-color);
+        border: 4px solid var(--bg-color);
+        border-radius: 50%;
+        box-sizing: content-box;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+    }
+
+    .timeline-content {
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: transform 0.3s ease, border-color 0.3s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .timeline-content:hover {
+        transform: translateX(5px);
+        border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .module-info h4 {
+        font-size: 1.2rem;
+        color: var(--text-main);
+        margin-bottom: 0.5rem;
+    }
+
+    .module-info p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    .module-duration {
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.3rem;
+        display: block;
+    }
+
+    .btn-source {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        padding: 0.6rem 1.2rem;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-source:hover {
+        background: var(--success);
+        color: white;
+    }
+
+    /* Lint Fix Helpers */
+    .timeline-item.is-locked { opacity: 0.6; }
+    .timeline-number.is-unlocked { background: var(--success); }
+    .timeline-number.is-locked { background: var(--border); }
+    .timeline-content.is-unlocked { border-left: 4px solid var(--success); }
+    .timeline-content.is-locked { border-left: 4px solid var(--border); }
+    .sub-module-item.is-locked { cursor: not-allowed; }
+
+    @media (max-width: 768px) {
+        .timeline-content {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .btn-source {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Your 90-Day Learning Path</h1>
+    <p>A structured 12-week professional roadmap designed to take you from fundamentals to career readiness.</p>
+</div>
+
+{% if roadmap %}
+    <div class="glass-container course-card">
+        <div class="course-header">
+            <div>
+                <h2 class="course-title">90-Day Mastery: {{ goal }}</h2>
+                <p style="color: var(--text-muted); margin-top: 0.5rem;">Your personalized weekly learning roadmap.</p>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">{{ roadmap|length }} Weeks Total</span>
+            </div>
+        </div>
+        
+        <div class="timeline">
+            {% for week in roadmap %}
+            {% set week_idx = loop.index0 %}
+            <div class="timeline-item {% if week.status == 'Locked' %}is-locked{% endif %}">
+                <div class="timeline-number {% if week.status == 'Unlocked' %}is-unlocked{% else %}is-locked{% endif %}"></div>
+                <div class="timeline-content {% if week.status == 'Unlocked' %}is-unlocked{% else %}is-locked{% endif %}">
+                    <div class="module-info" style="width: 100%;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                            <div>
+                                <span class="module-duration" style="color: var(--primary-color);">{{ week.title }}</span>
+                                <h4 style="margin-top: 0.5rem; color: var(--text-main);">Weekly Objectives</h4>
+                            </div>
+                            {% if week.status == 'Locked' %}
+                                <span class="badge" style="background: rgba(239, 68, 68, 0.1); color: var(--error);">Locked</span>
+                            {% else %}
+                                <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">Active</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="sub-modules" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+                            {% for mod in week.modules %}
+                            <a href="{% if week.status == 'Unlocked' %}/learning/module/{{ week_idx }}/{{ loop.index0 }}{% else %}#{% endif %}" 
+                               class="sub-module-item {% if week.status == 'Locked' %}is-locked{% endif %}" 
+                               style="background: rgba(15, 23, 42, 0.3); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--border); text-decoration: none; display: flex; align-items: center; gap: 1rem; transition: all 0.3s ease;">
+                                <div class="day-indicator" style="background: rgba(59, 130, 246, 0.1); color: var(--primary-color); width: 35px; height: 35px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0;">
+                                    D{{ mod.day }}
+                                </div>
+                                <div style="display: flex; flex-direction: column;">
+                                    <span style="font-size: 0.95rem; color: var(--text-main); font-weight: 500;">{{ mod.topic }}</span>
+                                    {% set mod_id = week_idx ~ '-' ~ loop.index0 %}
+                                    {% if mod_id in profile.get('analytics', {}).get('completed_modules', []) %}
+                                        <span style="font-size: 0.75rem; color: var(--success); font-weight: 700;">✅ DONE</span>
+                                    {% else %}
+                                        <span style="font-size: 0.75rem; color: var(--text-muted);">Daily Class & Quiz</span>
+                                    {% endif %}
+                                </div>
+                                {% if week.status == 'Unlocked' %}
+                                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" style="margin-left: auto; color: var(--success);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"></path></svg>
+                                {% else %}
+                                    <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" style="margin-left: auto; color: var(--text-muted);"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"></path></svg>
+                                {% endif %}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+{% else %}
+    <div class="glass-container card" style="text-align: center; padding: 4rem;">
+        <svg width="64" height="64" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom: 1.5rem; color: var(--text-muted);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+        <h2 style="margin-bottom: 1rem;">Setup Your Path</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Quickly select your career goal in your profile to generate your weekly roadmap.</p>
+        <a href="/profile" class="btn btn-primary" style="padding: 1rem 3rem;">Complete Profile</a>
+    </div>
+{% endif %}
+
+    <div id="timerDisplay" style="margin-top:1rem; color:var(--success); font-weight:bold;">Watching: 00:00</div>
+</div>
+<div id="modalOverlay" onclick="closeVideoModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:999;"></div>
+
+<!-- Quiz Trigger Overlay -->
+<div id="quizPrompt" class="glass-container" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:1001; padding:2.5rem; text-align:center; border:2px solid var(--success);">
+    <h2 style="margin-bottom:1rem;">Great Progress!</h2>
+    <p style="margin-bottom:2rem;">You've watched the daily video. Ready for a quick quiz to unlock the next step?</p>
+    <form action="/quiz" method="POST">
+        <input type="hidden" name="topic" id="quizTopic">
+        <button type="submit" class="btn btn-primary">Start Quick Quiz</button>
+    </form>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+    let player;
+    let watchTimer;
+    let secondsWatched = 0;
+    let currentCourseId, currentModuleId;
+
+    function onYouTubeIframeAPIReady() {
+        // Initial placeholder, player created on modal open
+    }
+
+    function openVideoModal(courseId, moduleId, videoId, title) {
+        currentCourseId = courseId;
+        currentModuleId = moduleId;
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('quizTopic').value = title;
+        
+        document.getElementById('videoModal').style.display = 'block';
+        document.getElementById('modalOverlay').style.display = 'block';
+        
+        if (player) {
+            player.loadVideoById(videoId);
+        } else {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: videoId,
+                events: {
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+        
+        startTimer();
+    }
+
+    function closeVideoModal() {
+        if (player) player.stopVideo();
+        document.getElementById('videoModal').style.display = 'none';
+        document.getElementById('modalOverlay').style.display = 'none';
+        stopTimer();
+    }
+
+    function onPlayerStateChange(event) {
+        if (event.data == YT.PlayerState.PLAYING) {
+            startTimer();
+        } else {
+            stopTimer();
+        }
+    }
+
+    function startTimer() {
+        if (watchTimer) return;
+        watchTimer = setInterval(() => {
+            secondsWatched++;
+            updateTimerDisplay();
+            if (secondsWatched % 10 === 0) { // Sync every 10s
+                trackTime(10);
+            }
+            if (secondsWatched >= 15) { // Show quiz after 15s for demo (in real app, use duration)
+                showQuizPrompt();
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(watchTimer);
+        watchTimer = null;
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(secondsWatched / 60);
+        const secs = secondsWatched % 60;
+        document.getElementById('timerDisplay').innerText = `Watching: ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function trackTime(secs) {
+        fetch('/api/track_time', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                seconds: secs,
+                course_id: currentCourseId,
+                module_id: currentModuleId
+            })
+        });
+    }
+
+    function showQuizPrompt() {
+        stopTimer();
+        document.getElementById('quizPrompt').style.display = 'block';
+        // Mark visual completion locally
+        const check = document.getElementById(`check-${currentCourseId}-${currentModuleId}`);
+        if (check) check.querySelector('.check-fill').style.display = 'block';
+    }
+
+    function updateEnrollmentStatus(courseId) {
+        alert("Enrolled status updated successfully! Your progress is being tracked against your career goal.");
+    }
+</script>
+{% endblock %}

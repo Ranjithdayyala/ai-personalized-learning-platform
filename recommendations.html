@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}AI Recommendations - AI EdTech Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-header h1 {
+        font-size: 2.2rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .page-header p {
+        color: var(--text-muted);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .rec-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .rec-card {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .rec-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .rec-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .badge.beginner { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .badge.intermediate { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
+    .badge.advanced { background: rgba(239, 68, 68, 0.1); color: var(--error); border: 1px solid rgba(239, 68, 68, 0.2); }
+
+    .rec-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+    }
+
+    .rec-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        flex: 1;
+    }
+
+    .rec-tag {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+    }
+
+    .rec-action {
+        width: 100%;
+        text-align: center;
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--primary-color);
+        padding: 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .rec-action:hover {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .analysis-container {
+        background: rgba(139, 92, 246, 0.05);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 3rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .analysis-icon {
+        font-size: 2rem;
+    }
+
+    /* Enrolled state style */
+    .rec-action.enrolled-status {
+        background: rgba(16, 185, 129, 0.1) !important;
+        color: var(--success) !important;
+        border-color: rgba(16, 185, 129, 0.2) !important;
+        cursor: default !important;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Your AI-Generated Career Roadmap</h1>
+    <p>We've analyzed your career goal and created a high-intensity 90-day path to mastery. This is your definitive guide to becoming a professional <strong>{{ goal }}</strong>.</p>
+</div>
+
+<!-- NEW: Specific Professional Recommendations -->
+<div class="glass-container" style="padding: 2.5rem; margin-bottom: 3rem; background: rgba(59, 130, 246, 0.03); border: 1px solid rgba(59, 130, 246, 0.15);">
+    <div style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.6rem; color: var(--text-main); display: flex; align-items: center; gap: 0.8rem;">
+            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.67.335a2 2 0 01-1.789 0l-.67-.335a6 6 0 00-3.86-.517l-2.387.477a2 2 0 00-1.022.547l-.95 1.9a2 2 0 001.788 2.895h13.43a2 2 0 001.788-2.895l-.95-1.9zM12 12a4 4 0 100-8 4 4 0 000 8z"></path></svg>
+            Recommended Professional Courses
+        </h2>
+        <p style="color: var(--text-muted);">These courses specifically target the skills you selected in your profile.</p>
+    </div>
+
+    <div class="rec-grid">
+        {% for course in recommended_courses %}
+        <div class="glass-container rec-card">
+            <div class="rec-header">
+                <span class="badge {{ course.difficulty }}">{{ course.difficulty }}</span>
+            </div>
+            <h3 class="rec-title">{{ course.title }}</h3>
+            <div class="rec-tags">
+                {% for tag in course.tags %}
+                <span class="rec-tag">#{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% if course.id in enrolled_courses %}
+            <button class="rec-action enrolled-status" onclick="return false;">Enrolled</button>
+            {% else %}
+            <button class="rec-action" onclick="enrollCourse('{{ course.id }}', this)">Enroll in Course</button>
+            {% endif %}
+        </div>
+        {% else %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: var(--text-muted); background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px dashed var(--border);">
+            No specific course matches found for your current skill selection. Try selecting more skills from the suggested bank on your profile.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+async function enrollCourse(courseId, button) {
+    if (button.classList.contains('enrolled-status')) return;
+    
+    // Optimistic UI update
+    const originalText = button.textContent;
+    button.textContent = "Enrolling...";
+    button.style.opacity = "0.7";
+    button.style.pointerEvents = "none";
+
+    try {
+        const response = await fetch('/api/enroll_course', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ course_id: courseId })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            button.textContent = "Enrolled";
+            button.classList.add('enrolled-status');
+            button.style.opacity = "1";
+        } else {
+            alert(data.error || "Enrollment failed. Please try again.");
+            button.textContent = originalText;
+            button.style.opacity = "1";
+            button.style.pointerEvents = "auto";
+        }
+    } catch (error) {
+        console.error("Enrollment Error:", error);
+        alert("A connection error occurred. Please try again.");
+        button.textContent = originalText;
+        button.style.opacity = "1";
+        button.style.pointerEvents = "auto";
+    }
+}
+</script>
+{% endblock %}

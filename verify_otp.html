@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Verify OTP - AI EdTech Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-wrapper { display: flex; justify-content: center; align-items: center; flex: 1; width: 100%; }
+    .auth-card { width: 100%; max-width: 400px; padding: 2.5rem; text-align: center; }
+    .auth-header { margin-bottom: 2rem; }
+    .auth-header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .auth-header p { color: var(--text-muted); font-size: 0.95rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-container auth-card">
+        <div class="auth-header">
+            <h1>Verify OTP</h1>
+            <p>Please enter the 6-digit OTP sent to your device.</p>
+        </div>
+
+        <form action="/verify_otp" method="POST">
+            <div class="form-group" style="text-align: left;">
+                <label for="otp" class="form-label">Secure OTP</label>
+                <input type="text" id="otp" name="otp" class="form-input" required placeholder="123456" pattern="[0-9]{6}" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Verify & Continue</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

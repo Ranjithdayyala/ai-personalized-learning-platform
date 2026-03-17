@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI Career Analysis{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: rgba(59, 130, 246, 0.1);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--primary-color);
+    }
+
+    .stat-icon.success {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .stat-info h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.1rem;
+    }
+
+    .stat-info p {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+    }
+
+    .panel {
+        padding: 2rem;
+        background: rgba(30, 41, 59, 0.4);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        margin-bottom: 2rem;
+    }
+
+    .panel-header {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--primary-color);
+    }
+
+    .analysis-item {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 1rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .course-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.2rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        transition: transform 0.2s;
+    }
+
+    .course-card:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-remove {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--error);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-remove:hover {
+        background: var(--error);
+        color: white;
+    }
+
+    .text-success { color: var(--success) !important; }
+    .text-error { color: var(--error) !important; }
+    .bg-success { background: var(--success) !important; }
+    .bg-error { background: var(--error) !important; }
+
+    /* Performance Analysis Helpers */
+    .analysis-status-is-good { color: var(--success); }
+    .analysis-status-is-bad { color: var(--error); }
+    .analysis-bar-is-good { background: var(--success); }
+    .analysis-bar-is-bad { background: var(--error); }
+
+    @media (max-width: 768px) {
+        .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Additional Dashboard Stats */
+    .stat-card-inner { background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
+    .stat-label-small { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .stat-value-daily { font-size: 1.2rem; font-weight: 700; color: #fff; }
+    .stat-value-weekly { font-size: 1.2rem; font-weight: 700; color: var(--primary-color); }
+    .stat-value-monthly { font-size: 1.2rem; font-weight: 700; color: var(--success); }
+    .performance-header { font-size: 1rem; margin-bottom: 1rem; }
+    .analysis-grid-split { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .heatmap-panel { margin-bottom: 2rem; }
+    .heatmap-legend { display: flex; gap: 1rem; font-size: 0.8rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+    .legend-box { width: 12px; height: 12px; border-radius: 2px; }
+    .legend-learned { background: #10b981; }
+    .legend-inactive { background: rgba(255,255,255,0.1); border: 1px solid var(--border); }
+    .heatmap-container { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .heatmap-note { margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+    .analysis-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .report-item-inner { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .report-topic-name { font-weight: 600; font-size: 0.9rem; }
+    .report-percentage { font-size: 0.8rem; font-weight: 700; }
+    .progress-bar-bg { width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; }
+    .progress-bar-fill { width: var(--p); height: 100%; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2.5rem;">
+    <h1 style="font-size: 2.2rem; background: linear-gradient(135deg, #fff, #94a3b8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+        Welcome back, {{ name }}!
+    </h1>
+    <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 1.1rem;">Your AI-powered learning analysis and course management center.</p>
+</div>
+
+<!-- Quick Stats -->
+<div class="dashboard-grid">
+    <div class="glass-container stat-card">
+        <div class="stat-icon success">
+            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+        </div>
+        <div class="stat-info">
+            <h3 id="stat-enrollments">{{ profile.enrolled_courses|length }}</h3>
+            <p>Active Enrollments</p>
+        </div>
+    </div>
+
+    <div class="glass-container stat-card">
+        <div class="stat-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        </div>
+        <div class="stat-info">
+            <h3 id="stat-quizzes">{{ profile.analyzed_topics|length }}</h3>
+            <p>Quizzes Completed</p>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance & Learning Heatmap -->
+<div class="glass-container panel heatmap-panel">
+    <div class="panel-header">
+        <span>Daily Learning Attendance (Last 30 Days)</span>
+        <div class="heatmap-legend">
+            <div class="legend-item">
+                <div class="legend-box legend-learned"></div> Learned
+            </div>
+            <div class="legend-item">
+                <div class="legend-box legend-inactive"></div> Inactive
+            </div>
+        </div>
+    </div>
+    <div id="activityHeatmap" class="heatmap-container">
+        <!-- Filled by JS -->
+    </div>
+    <p class="heatmap-note">
+        * A green box indicates you watched a video and attended a quiz on that day.
+    </p>
+</div>
+
+<!-- Detailed Performance & Time Analysis -->
+<div class="analysis-grid-split">
+    <div class="panel">
+        <div class="panel-header">
+            <span>Learning Time Analysis</span>
+        </div>
+        <div class="analysis-panel">
+            <div class="stat-card-inner">
+                <div class="stat-label-small">Daily Avg</div>
+                <div id="dailyAnalysis" class="stat-value-daily">0m</div>
+            </div>
+            <div class="stat-card-inner">
+                <div class="stat-label-small">Weekly Total</div>
+                <div id="weeklyAnalysis" class="stat-value-weekly">0m</div>
+            </div>
+            <div class="stat-card-inner">
+                <div class="stat-label-small">Monthly Total</div>
+                <div id="monthlyAnalysis" class="stat-value-monthly">0h</div>
+            </div>
+        </div>
+        
+        <div class="panel-header performance-header">Recent Performance Analysis</div>
+        {% if profile.analyzed_topics %}
+            {% for report in profile.analyzed_topics|reverse %}
+                {% if loop.index <= 3 %}
+                <div class="analysis-item">
+                    <div class="report-item-inner">
+                        <span class="report-topic-name">{{ report.topic }}</span>
+                        {% set is_good = report.percentage >= 70 %}
+                        <span class="report-percentage {% if is_good %}text-success{% else %}text-error{% endif %}">{{ report.percentage }}%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill {% if is_good %}bg-success{% else %}bg-error{% endif %}" style="--p: {{ report.percentage }}%;"></div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem;">No quiz data available yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Enrolled Courses Section -->
+    <div class="panel">
+        <div class="panel-header">
+            <span>Course Management</span>
+            <a href="/recommendations" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem; color: #0f172a; font-weight: 600;">Browse</a>
+        </div>
+        
+        <div id="enrolledList">
+            {% for course_id in profile.enrolled_courses %}
+                {% set course = None %}
+                {% for c in all_courses %}
+                    {% if c.id == course_id %}{% set course = c %}{% endif %}
+                {% endfor %}
+                
+                <div class="course-card" id="course-card-{{ course_id }}" style="padding: 1rem;">
+                    <div>
+                        <div style="font-weight: 600; color: #fff; font-size: 0.95rem;">{{ course.title if course else 'Course ID: ' ~ course_id }}</div>
+                        <div style="font-size: 0.75rem; color: var(--accent); margin-top: 0.2rem;">Path: {{ profile.career_goal }}</div>
+                    </div>
+                    <button class="btn-remove" onclick="unenroll('{{ course_id }}')" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;">
+                        Remove
+                    </button>
+                </div>
+            {% else %}
+                <div style="text-align: center; color: var(--text-muted); padding: 2rem 0;">
+                    <p>No active enrollments.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/api/analytics_data')
+            .then(res => res.json())
+            .then(data => {
+                renderHeatmap(data.activity_map);
+                
+                // Update time analysis
+                const dailyMinutes = Math.round(data.total_time / (Object.keys(data.daily).length || 1) / 60);
+                document.getElementById('dailyAnalysis').innerText = dailyMinutes + 'm';
+                document.getElementById('weeklyAnalysis').innerText = Math.round(data.weekly_total / 60) + 'm';
+                document.getElementById('monthlyAnalysis').innerText = (data.monthly_total / 3600).toFixed(1) + 'h';
+            });
+    });
+
+    function renderHeatmap(activityMap) {
+        const heatmap = document.getElementById('activityHeatmap');
+        heatmap.innerHTML = '';
+        const todayStr = new Date().toISOString().split('T')[0];
+        
+        // Sort dates descending
+        const dates = Object.keys(activityMap).sort();
+        
+        dates.forEach(date => {
+            const box = document.createElement('div');
+            box.style.width = '24px';
+            box.style.height = '24px';
+            box.style.borderRadius = '4px';
+            box.title = `${date}: ${activityMap[date] === 'learned' ? 'Learned' : 'Inactive'}`;
+            
+            if (activityMap[date] === 'learned') {
+                box.style.background = '#10b981'; // Green
+                box.style.boxShadow = '0 0 8px rgba(16, 185, 129, 0.3)';
+            } else {
+                box.style.background = 'rgba(255,255,255,0.05)'; // White-ish/Transparent
+                box.style.border = '1px solid var(--border)';
+            }
+            
+            if (date === todayStr) {
+                box.style.border = '2px solid var(--primary-color)';
+            }
+            
+            heatmap.appendChild(box);
+        });
+    }
+
+    function unenroll(courseId) {
+        if (confirm('Are you sure you want to remove this course and its records?')) {
+            fetch('/api/unenroll_course', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({course_id: courseId})
+            }).then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const card = document.getElementById(`course-card-${courseId}`);
+                    if (card) {
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.95)';
+                        card.style.transition = 'all 0.3s ease';
+                        setTimeout(() => {
+                            card.remove();
+                            // Optional: Refresh if list is empty
+                            if (document.querySelectorAll('.course-card').length === 0) {
+                                location.reload();
+                            }
+                        }, 300);
+                    }
+                    // Update the enrollment count stat
+                    const enrollCount = document.getElementById('stat-enrollments');
+                    if (enrollCount) {
+                        enrollCount.innerText = parseInt(enrollCount.innerText) - 1;
+                    }
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}

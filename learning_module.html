@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% block title %}Integrated Learning - {{ module.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .learning-layout {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 2rem;
+    }
+    
+    .video-main {
+        position: sticky;
+        top: 2rem;
+    }
+
+    .video-container {
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: black;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        border: 1px solid var(--border);
+    }
+    .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .progress-bar-container {
+        height: 6px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 3px;
+        margin: 1.5rem 0;
+        overflow: hidden;
+    }
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-color), var(--accent));
+        width: 0%;
+        transition: width 0.3s;
+    }
+
+    .quiz-section {
+        margin-top: 2rem;
+        display: none;
+        animation: slideUp 0.6s ease-out;
+    }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sidebar-panel {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid var(--border);
+        padding: 1.5rem;
+        border-radius: 12px;
+        height: min-content;
+    }
+
+    .question-card {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border);
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+    }
+
+    .option-btn {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 1.2rem;
+        margin-top: 0.8rem;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 1rem;
+    }
+    .option-btn:hover {
+        background: rgba(59, 130, 246, 0.1);
+        border-color: var(--primary-color);
+        transform: translateX(5px);
+    }
+    .option-btn.selected {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .completion-card {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: radial-gradient(circle at top, rgba(16, 185, 129, 0.1), transparent);
+        border-radius: 20px;
+        border: 1px solid var(--success);
+        display: none;
+    }
+
+    @media (max-width: 1024px) {
+        .learning-layout { grid-template-columns: 1fr; }
+        .video-main { position: static; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="learning-layout">
+    <div class="video-main">
+        <div style="margin-bottom: 2rem;">
+            <a href="/learning" style="color: var(--primary-color); text-decoration: none; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                Back to Roadmap
+            </a>
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; background: linear-gradient(90deg, #fff, #888); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">{{ module.title }}</h1>
+            <p style="color: var(--text-muted);">Master this topic to unlock your next milestone.</p>
+        </div>
+
+        <!-- Video Source -->
+        <div class="glass-container" style="padding: 1.5rem; background: rgba(0,0,0,0.3);">
+            <div class="video-container">
+                <div id="player"></div>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div id="status-badge" style="background: rgba(245, 158, 11, 0.1); color: var(--warning); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">
+                        Watching...
+                    </div>
+                    <span id="timer-text" style="font-family: monospace; color: var(--text-muted);">00:00 / {{ video.duration // 60 }}:00</span>
+                </div>
+                <button id="skipBtn" onclick="showQuiz()" style="background: none; border: none; color: var(--primary-color); cursor: pointer; font-size: 0.8rem; text-decoration: underline; opacity: 0.5;">Skip to Quiz (Locked)</button>
+            </div>
+            
+            <!-- Hidden data for JavaScript -->
+            <div id="module-data" 
+                 data-video-id="{{ video.id }}" 
+                 data-duration="{{ video.duration or 300 }}" 
+                 data-week="{{ week or 0 }}" 
+                 data-day="{{ day or 0 }}" 
+                 data-title="{{ module.title or 'Unknown' }}">
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="quiz-section">
+            <h2 style="font-size: 2rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
+                <svg width="32" height="32" fill="none" stroke="var(--success)" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Daily Assessment
+            </h2>
+            
+            <form id="quizForm">
+                {% for q in quiz %}
+                <div class="question-card">
+                    <div style="color: var(--primary-color); font-weight: bold; margin-bottom: 1rem; font-size: 0.9rem;">QUESTION {{ loop.index }}</div>
+                    <p style="font-size: 1.2rem; font-weight: 500; margin-bottom: 1.5rem;">{{ q.question }}</p>
+                    <div class="options">
+                        {% for option in q.options %}
+                        <label class="option-btn">
+                            <input type="radio" name="{{ q.id }}" value="{{ option }}" style="display: none;" required>
+                            {{ option }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary" style="padding: 1.2rem; font-size: 1.1rem; width: 100%; border-radius: 12px; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.2);">
+                    Finish & Mark Complete
+                </button>
+            </form>
+        </div>
+
+        <div id="completion-msg" class="completion-card">
+            <div style="font-size: 5rem; margin-bottom: 1rem;">🏆</div>
+            <h2 style="font-size: 2.5rem; color: var(--success); margin-bottom: 1rem;">Goal Achieved!</h2>
+            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 2rem;">You've mastered <strong>{{ module.title }}</strong> with a score of <span id="final-score" style="color: white; font-weight: bold;">0</span>%.</p>
+            
+            <div id="analytics-box" style="margin-bottom: 2rem; display: none;">
+                <h4 style="color: var(--warning); margin-bottom: 0.5rem; font-size: 0.9rem;">PERSONAL ANALYSIS</h4>
+                <div id="weak-areas-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+                    <!-- weak areas will be injected here -->
+                </div>
+            </div>
+            <div style="display: flex; gap: 1.5rem; justify-content: center;">
+                <a href="/learning" class="btn" style="background: rgba(255,255,255,0.1); padding: 1rem 2rem;">Next Milestone</a>
+                <a href="/dashboard" class="btn btn-primary" style="padding: 1rem 2rem;">Review Progress</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="sidebar">
+        <div class="sidebar-panel">
+            <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Module Overview</h3>
+            <div style="display: flex; flex-direction: column; gap: 1.2rem;">
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.3rem;">Current Topic</div>
+                    <div style="font-weight: 600;">{{ module.title }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.3rem;">Source Channel</div>
+                    <div style="font-weight: 600; color: var(--accent);">Professional Classes via YouTube</div>
+                </div>
+                <hr style="border: none; border-top: 1px solid var(--border);">
+                <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                    <strong style="color: white;">Tip:</strong> Use the player controls to pause, rewind, or adjust volume. Focus on the core concepts to pass the assessment.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+    const moduleData = document.getElementById('module-data').dataset;
+    let watchTime = 0;
+    const requiredThreshold = 0.9;
+    let totalDuration = parseInt(moduleData.duration);
+    let timerInterval;
+
+    function onYouTubeIframeAPIReady() {
+        player = new YT.Player('player', {
+            videoId: moduleData.videoId,
+            playerVars: {
+                'autoplay': 0,
+                'controls': 1,
+                'rel': 0,
+                'modestbranding': 1,
+                'showinfo': 0
+            },
+            events: {
+                'onReady': onPlayerReady,
+                'onStateChange': onPlayerStateChange
+            }
+        });
+    }
+
+    function onPlayerReady(event) {
+        // Adjust duration if YT returns a different value
+        const ytDuration = player.getDuration();
+        if (ytDuration > 0) totalDuration = ytDuration;
+        updateTimerDisplay();
+    }
+
+    function onPlayerStateChange(event) {
+        if (event.data == YT.PlayerState.PLAYING) {
+            startTracking();
+        } else {
+            stopTracking();
+        }
+    }
+
+    function startTracking() {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+            watchTime++;
+            const progress = (watchTime / (totalDuration * requiredThreshold)) * 100;
+            updateUI(Math.min(progress, 100));
+            
+            if (watchTime % 10 === 0) syncTime();
+
+            if (watchTime >= (totalDuration * requiredThreshold)) {
+                showQuiz();
+            }
+        }, 1000);
+    }
+
+    function stopTracking() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+
+    function updateUI(percent) {
+        document.getElementById('progressFill').style.width = percent + '%';
+        updateTimerDisplay();
+        if (percent >= 100) {
+            const badge = document.getElementById('status-badge');
+            badge.innerText = 'Unlocked';
+            badge.style.background = 'rgba(16, 185, 129, 0.1)';
+            badge.style.color = 'var(--success)';
+        }
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(watchTime / 60);
+        const secs = watchTime % 60;
+        const totalMins = Math.floor(totalDuration / 60);
+        const totalSecs = totalDuration % 60;
+        document.getElementById('timer-text').innerText = 
+            `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')} / ${totalMins}:${totalSecs.toString().padStart(2, '0')}`;
+    }
+
+    function syncTime() {
+        fetch('/api/track_time', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ module_id: `${moduleData.week}-${moduleData.day}`, duration: 10 })
+        });
+    }
+
+    function showQuiz() {
+        document.getElementById('quiz-section').style.display = 'block';
+        document.getElementById('quiz-section').scrollIntoView({ behavior: 'smooth' });
+        stopTracking();
+    }
+
+    // Interactive Option Buttons
+    document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.onclick = function() {
+            const container = btn.closest('.options');
+            container.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            btn.querySelector('input').checked = true;
+        }
+    });
+
+    document.getElementById('quizForm').onsubmit = function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const answers = {};
+        for (let [key, value] of formData.entries()) {
+            answers[key] = value;
+        }
+
+        fetch('/api/submit_module_quiz', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                week: parseInt(moduleData.week),
+                day: parseInt(moduleData.day),
+                module_title: moduleData.title,
+                answers: answers
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('completion-msg').style.display = 'block';
+            document.getElementById('final-score').innerText = data.percentage;
+            
+            if (data.weak_areas && data.weak_areas.length > 0) {
+                const box = document.getElementById('analytics-box');
+                const list = document.getElementById('weak-areas-list');
+                box.style.display = 'block';
+                list.innerHTML = '';
+                data.weak_areas.forEach(area => {
+                    const tag = document.createElement('span');
+                    tag.style.background = 'rgba(239, 68, 68, 0.1)';
+                    tag.style.color = 'var(--error)';
+                    tag.style.padding = '0.3rem 0.8rem';
+                    tag.style.borderRadius = '12px';
+                    tag.style.fontSize = '0.8rem';
+                    tag.style.border = '1px solid rgba(239, 68, 68, 0.2)';
+                    tag.innerText = "Needs Improvement: " + area;
+                    list.appendChild(tag);
+                });
+            }
+            
+            document.getElementById('completion-msg').scrollIntoView({ behavior: 'smooth' });
+        });
+    };
+</script>
+{% endblock %}

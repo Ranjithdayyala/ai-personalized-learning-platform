@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to AI EdTech Platform{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 70vh;
+        padding: 2rem;
+    }
+
+    .hero h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.2;
+        max-width: 800px;
+    }
+
+    .hero h1 span {
+        background: linear-gradient(135deg, var(--primary-color), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+        font-size: 1.25rem;
+        color: var(--text-muted);
+        max-width: 600px;
+        margin-bottom: 3rem;
+        line-height: 1.6;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .btn-large {
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        border-radius: 12px;
+        text-decoration: none;
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-main);
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2.5rem;
+        margin-top: 5rem;
+        width: 100%;
+        max-width: 1300px;
+    }
+
+    .feature-card {
+        padding: 3rem 2rem;
+        text-align: center;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(30, 41, 59, 0.4) !important;
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-12px);
+        background: rgba(30, 41, 59, 0.6) !important;
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-icon-container {
+        width: 70px;
+        height: 70px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-color);
+    }
+
+    .feature-icon {
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.3));
+    }
+
+    .feature-card h3 {
+        font-size: 1.4rem;
+        margin-bottom: 1.2rem;
+        color: white;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .feature-card p {
+        color: #94a3b8;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+        .hero h1 { font-size: 2.5rem; }
+        .features-grid { grid-template-columns: 1fr; }
+        .hero-buttons { flex-direction: column; width: 100%; max-width: 300px; }
+        .btn-large { width: 100%; text-align: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Your <span>AI-Powered</span> Learning Journey Starts Here</h1>
+    <p>Discover personalized course recommendations based on your unique skills, academic performance, and career goals.</p>
+    
+    <div class="hero-buttons">
+        <a href="/register" class="btn btn-primary btn-large">Register Here</a>
+    </div>
+
+    <div class="features-grid">
+        <!-- Student Registration -->
+        <div class="glass-container feature-card">
+            <div class="feature-icon-container">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feature-icon">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+            </div>
+            <h3>Student Registration</h3>
+            <p>Create a secure student account to build your personalized profile and track your academic journey.</p>
+        </div>
+
+        <!-- Skill Tracking -->
+        <div class="glass-container feature-card">
+            <div class="feature-icon-container">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feature-icon">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                </svg>
+            </div>
+            <h3>Skill Tracking</h3>
+            <p>Maintain a digital portfolio of your skills and completed courses in one centralized hub.</p>
+        </div>
+
+        <!-- AI Recommendations -->
+        <div class="glass-container feature-card">
+            <div class="feature-icon-container">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feature-icon">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                </svg>
+            </div>
+            <h3>AI Course Recommendations</h3>
+            <p>Our intelligent engine analyzes your profile to suggest the perfect next steps for your career.</p>
+        </div>
+
+        <!-- Learning Dashboard -->
+        <div class="glass-container feature-card">
+            <div class="feature-icon-container">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feature-icon">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                    <path d="m7 12 3-3 3 3 4-4"></path>
+                </svg>
+            </div>
+            <h3>Learning Dashboard</h3>
+            <p>View your progress, performance metrics, and recommended courses all on an intuitive dashboard.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

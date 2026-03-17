@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Profile & Skills - AI EdTech{% endblock %}
+
+{% block extra_css %}
+<style>
+    .grid-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .card {
+        padding: 2rem;
+        height: 100%;
+    }
+
+    .card-header {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .course-item {
+        background: rgba(15, 23, 42, 0.6);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .course-title {
+        font-weight: 600;
+    }
+
+    .course-difficulty {
+        font-size: 0.85rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .course-difficulty.beginner { color: var(--success); background: rgba(16, 185, 129, 0.1); }
+    .course-difficulty.intermediate { color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+    .course-difficulty.advanced { color: var(--error); background: rgba(239, 68, 68, 0.1); }
+
+    .add-form {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .add-form .form-input {
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+        .grid-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* New Roadmap Styles */
+    .roadmap-preview {
+        margin-top: 2rem;
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        border-radius: 16px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .roadmap-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .roadmap-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .roadmap-steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        position: relative;
+    }
+
+    .roadmap-step {
+        position: relative;
+        text-align: center;
+        padding-top: 1.5rem;
+    }
+
+    .roadmap-step::before {
+        content: '';
+        position: absolute;
+        top: 0.5rem;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.1);
+        z-index: 1;
+    }
+
+    .roadmap-step:first-child::before {
+        left: 50%;
+    }
+
+    .roadmap-step:last-child::before {
+        right: 50%;
+    }
+
+    .roadmap-dot {
+        width: 12px;
+        height: 12px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        position: absolute;
+        top: 0.2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+        box-shadow: 0 0 10px var(--primary-color);
+    }
+
+    .step-name {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        display: block;
+        margin-top: 0.5rem;
+    }
+
+    .step-duration {
+        font-size: 0.65rem;
+        color: var(--primary-color);
+        opacity: 0.8;
+    }
+
+    .roadmap-info {
+        margin-top: 1.5rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-align: center;
+        font-style: italic;
+    }
+
+    /* Selected Skill Badge */
+    .badge.selected {
+        background: var(--accent) !important;
+        color: white !important;
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="grid-layout">
+    <!-- Academic & Career Details -->
+    <div class="glass-container card full-width">
+        <div class="card-header">
+            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path></svg>
+            Professional Education & Career Profile
+        </div>
+        
+        <form action="/update_profile_details" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="form-group">
+                    <label class="form-label">Degree / School Level</label>
+                    <input type="text" name="degree" class="form-input" value="{{ profile.degree or '' }}" placeholder="e.g. B.Tech, XII">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Branch / Specialization</label>
+                    <input type="text" name="branch" class="form-input" value="{{ profile.branch or '' }}" placeholder="e.g. Computer Science, MPC">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Current Year / Status</label>
+                    <input type="text" name="year" class="form-input" value="{{ profile.year or '' }}" placeholder="e.g. 3rd Year, Completed">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Career Goal</label>
+                    <input type="text" id="career_goal" name="career_goal" class="form-input" value="{{ profile.career_goal or '' }}" placeholder="e.g. Software Engineer, Army Officer, Teacher" onkeyup="debounceSuggestSkills()">
+                    <input type="hidden" name="selected_skills_csv" id="selected_skills_csv">
+                    <div id="skill_suggestions_container" style="margin-top: 0.8rem; display: none;">
+                        <span style="font-size: 0.85rem; color: var(--accent); font-weight: 600; display: block; margin-bottom: 0.5rem;">AI Suggestions: Click to select skills required for this goal</span>
+                        <div id="suggested_skills_list" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;">
+                            <!-- suggested bank -->
+                        </div>
+
+                        <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Skills you've selected for this career path:</span>
+                        <div id="selected_skills_display" style="display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 1rem; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px dashed var(--border); min-height: 50px;">
+                            <!-- selected skills will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button type="submit" class="btn btn-primary" style="margin-top: 2rem; width: auto; min-width: 280px; padding: 0.8rem 2rem; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; background: linear-gradient(135deg, #fde047, #facc15); border: none; color: #0f172a; font-weight: 700; border-radius: 12px; box-shadow: 0 4px 12px rgba(250, 204, 21, 0.2); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(250, 204, 21, 0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(250, 204, 21, 0.2)'">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    Update Profile & Get Recommendations
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let suggestTimeout;
+    let selectedSkills = new Set();
+    
+    function debounceSuggestSkills() {
+        clearTimeout(suggestTimeout);
+        suggestTimeout = setTimeout(fetchSkillSuggestions, 500);
+    }
+
+    async function fetchSkillSuggestions() {
+        const query = document.getElementById('career_goal').value.trim();
+        const container = document.getElementById('skill_suggestions_container');
+        const list = document.getElementById('suggested_skills_list');
+        
+        if (query.length < 3) {
+            container.style.display = 'none';
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/suggest_skills?q=${encodeURIComponent(query)}`);
+            const data = await response.json();
+            
+            if (data.skills && data.skills.length > 0) {
+                container.style.display = 'block';
+                list.innerHTML = '';
+                data.skills.forEach(skill => {
+                    const tag = document.createElement('span');
+                    tag.className = 'badge';
+                    tag.style.cursor = 'pointer';
+                    tag.style.background = 'rgba(139, 92, 246, 0.1)';
+                    tag.style.color = 'var(--accent)';
+                    tag.style.border = '1px solid rgba(139, 92, 246, 0.2)';
+                    tag.style.fontSize = '0.75rem';
+                    tag.textContent = skill;
+                    
+                    // Add click listener for selection
+                    tag.onclick = () => toggleSkillSelection(skill, tag);
+                    
+                    // Maintain selection state if skills refresh
+                    if (selectedSkills.has(skill)) {
+                        tag.classList.add('selected');
+                    }
+                    
+                    list.appendChild(tag);
+                });
+            } else {
+                container.style.display = 'none';
+            }
+        } catch (error) {
+            console.error("Error fetching skill suggestions:", error);
+        }
+    }
+
+    function toggleSkillSelection(skill, element) {
+        if (selectedSkills.has(skill)) {
+            selectedSkills.delete(skill);
+            element.classList.remove('selected');
+        } else {
+            selectedSkills.add(skill);
+            element.classList.add('selected');
+        }
+        
+        // Sync selected skills to hidden input for form submission
+        document.getElementById('selected_skills_csv').value = Array.from(selectedSkills).join(',');
+        
+        // Update the "Selected Skills" display area
+        updateSelectedSkillsDisplay();
+    }
+
+    function updateSelectedSkillsDisplay() {
+        const display = document.getElementById('selected_skills_display');
+        display.innerHTML = '';
+        
+        if (selectedSkills.size === 0) {
+            display.innerHTML = '<span style="font-size: 0.8rem; color: var(--text-muted);">No skills selected yet. Click on suggestions above to add them.</span>';
+            return;
+        }
+
+        selectedSkills.forEach(skill => {
+            const tag = document.createElement('span');
+            tag.className = 'badge selected';
+            tag.style.fontSize = '0.75rem';
+            tag.textContent = skill;
+            
+            // Allow removal by clicking on the selected tag too
+            tag.onclick = () => {
+                // Find and un-select the item in the bank if it exists
+                selectedSkills.delete(skill);
+                document.getElementById('selected_skills_csv').value = Array.from(selectedSkills).join(',');
+                updateSelectedSkillsDisplay();
+                // Refresh the suggestion bank UI
+                const suggestedTags = document.querySelectorAll('#suggested_skills_list .badge');
+                suggestedTags.forEach(t => {
+                    if (t.textContent === skill) t.classList.remove('selected');
+                });
+            };
+            
+            display.appendChild(tag);
+        });
+    }
+
+    // Initial fetch if career goal exists
+    window.onload = () => {
+        if (document.getElementById('career_goal').value.trim()) {
+            fetchSkillSuggestions();
+        }
+    };
+</script>
+{% endblock %}
